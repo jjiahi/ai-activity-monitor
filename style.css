@@ -99,7 +99,7 @@ body.hub{padding-top:.4rem;padding-bottom:0}.hub main{padding-top:.5rem!importan
 .boxes #banner{display:none}.boxes .head{justify-content:flex-start;gap:.3rem 1rem;margin-bottom:.8rem}.boxes #sum{font-size:.9rem;flex:1 1 16rem;min-width:0}.boxes #at{margin-left:auto;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
 .bx{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:.85rem 1rem .8rem;min-height:8.6rem;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;min-width:0}
-.bx:hover{border-color:var(--accent)}.bx.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.bx.mid{border-color:var(--mid);background:var(--midbg)}.bx.bad{border-color:var(--bad);background:var(--badbg)}
+.bx:hover{border-color:var(--accent)}.bx.mid{border-color:var(--mid)}.bx.bad{border-color:var(--bad);background:var(--badbg)}.bx.sel{border-color:var(--mid);background:var(--midbg);box-shadow:0 0 0 1px var(--accent)}
 .bx h3{font-size:1rem;font-weight:600}.bx h3 button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:.6rem;width:100%}.bx h3 button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}.bx h3 button b{margin-left:auto;color:var(--accent);font-weight:500;font-size:.85rem;white-space:nowrap}.bx:hover h3 b{text-decoration:underline}
 .bx svg{flex:none;width:1.9rem;height:1.9rem;padding:.35rem;border-radius:8px;background:var(--h1);fill:none;stroke:var(--h5);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-color-scheme:dark){.bx svg{background:var(--h1);stroke:var(--h5)}}
