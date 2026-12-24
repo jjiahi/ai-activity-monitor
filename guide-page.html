@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How this page works</title><style>:root{--bg:#f6f7f7;--surface:#fff;--ink:#17201e;--muted:#5a6663;--line:#d5dcda;--accent:#0d6a61;--code:#e3efec}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111716;--surface:#19211f;--ink:#e3eae8;--muted:#9aa9a4;--line:#2d3a37;--accent:#5ec4b6;--code:#1d3330}}
+:root[data-theme="dark"]{--bg:#111716;--surface:#19211f;--ink:#e3eae8;--muted:#9aa9a4;--line:#2d3a37;--accent:#5ec4b6;--code:#1d3330}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,sans-serif;padding:32px 16px 64px}
+main{max-width:52rem;margin:auto;overflow-wrap:anywhere}
+h1{font-size:1.9rem;line-height:1.2}h2{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line)}
+a{color:var(--accent)}code{font:.86em ui-monospace,Menlo,monospace;background:var(--code);padding:.05em .3em;border-radius:3px}
+pre{background:var(--surface);border:1px solid var(--line);padding:.8rem;overflow-x:auto}pre code{background:none;padding:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);background:var(--surface);margin:.8rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;vertical-align:top;padding:.45rem .6rem;border-bottom:1px solid var(--line);min-width:6rem}
+th{background:var(--bg);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}th code,th math{text-transform:none}
+blockquote{margin:0;border-left:4px solid var(--accent);background:var(--surface);padding:.6rem 1rem}
+img{max-width:100%;height:auto;border:1px solid var(--line);background:var(--surface)}
+figure{margin:1rem 0}figcaption{font-size:.85rem;color:var(--muted);margin-top:.3rem}</style></head><body><main><p><a href="index.html">Back to the page</a></p>
+<h1 id="how-this-page-works">How this page works</h1>
+<p><b>The original is one local HTML page that shows what all AI accounts and scheduled programs are doing. This is a saved copy of it that shows one moment, by default the busiest of the day.</b></p>
+<h2 id="the-original-page">The original page</h2>
+<ul><li><b>No server:</b> the page is a file. Small programs write their state into data files beside it, and the page reads these again every 15 to 60 seconds.</li><li><b>Load now:</b> counts the jobs at work from one shared job log. A job counts from its start line to its end line, or until its time limit is over.</li><li><b>AI accounts:</b> a timer reads every 15 minutes how much of the 5-hour and weekly limits is left. A figure older than six hours is shown in grey, so that nobody trusts an old number.</li><li><b>History:</b> one box is 6 hours. The colour is the average number of jobs at once, not a percentage, because the limits change and old limits are not kept.</li><li><b>Silence counts as a fault:</b> each program leaves a time with its state. When a sign of life is missing, the page says "not known" and never "all is well".</li><li><b>Buttons</b> for Start and Stop open a small app that accepts only a fixed list of links.</li></ul>
+<h2 id="this-copy">This copy</h2>
+<ul><li>A program works out the busiest moment from the job log, draws the original page as it stood then, and saves only what can be seen.</li><li>What was not kept is left out or marked: the load of the computer and the number of places an account had then. The bars compare each account with the busiest one.</li><li>It then searches the copy for known kinds of private text and stops when it finds any: folder paths, computer names, mail addresses, keys.</li><li>Before each upload a person sees every changed line. Exactly the version that was seen is sent, once.</li></ul>
+<h2 id="ideas-worth-taking">Ideas worth taking</h2>
+<ol><li>Show the state of a program and the age of that state together.</li><li>Put the limit that stops work first at the left.</li><li>Let one shared log be the only source for counting jobs.</li></ol>
+</main></body></html>
