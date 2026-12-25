@@ -91,7 +91,7 @@ let hourList = 0, hour = 0, hourTable = 0;
     const T = n => Date.UTC(+n.slice(0, 4), n.slice(4, 6) - 1, +n.slice(6, 8), +n.slice(9, 11)), P = [];
     L.forEach((e, i) => { if (i && e[1] === 'hour' && L[i - 1][1] === 'hour') for (let t = T(L[i - 1][0]) + 36e5; t < T(e[0]); t += 36e5) P.push(-1); P.push(i); });
     const I = P.map(p => { const b = el('i', p < 0 ? 'none' : L[p][1]); if (p >= 0) b.style.height = Math.max(6, 100 * L[p][2] / most) + '%'; bars.append(b); return b; }), place = L.map((_, i) => P.indexOf(i));
-    bars.setAttribute('aria-hidden', 'true');
+    bars.setAttribute('aria-hidden', 'true'); if (P.length > 150) bars.style.gap = 0;      // many hours: the spaces alone would be wider than a phone
     slide.type = 'range'; slide.min = 0; slide.max = P.length - 1; slide.value = 0; slide.setAttribute('aria-label', 'Moment');
     const near = v => { let b = 0; L.forEach((_, i) => { if (Math.abs(place[i] - v) < Math.abs(place[b] - v)) b = i; }); return b; };
     const tell = i => { line.textContent = L[i][3]; more.textContent = L[i][2] + (L[i][2] === 1 ? ' job' : ' jobs') + ' at work, the most ' + (L[i][1] === 'day' ? 'on this day' : 'in this hour'); slide.value = place[i]; slide.setAttribute('aria-valuetext', L[i][3] + ', ' + more.textContent); I.forEach((b, k) => b.classList.toggle('at', k === place[i])); back.disabled = i <= 0; next.disabled = i >= L.length - 1; };
