@@ -10,7 +10,7 @@ let hourList = 0, hour = 0, hourTable = 0;
     name = to; open = to.split('/')[0]; tip.hidden = true;
     if (frame) {                                                             // only the open tab of an hour is put into the page
       for (const v of views()) v.remove();
-      main.querySelector('footer').insertAdjacentHTML('beforebegin', to === first ? history(frame.history) : frame.views[to]);
+      main.querySelector('footer').insertAdjacentHTML('beforebegin', to === first ? history(frame.history, frame.week) : frame.views[to]);
       views()[0].dataset.view = to;
     }
     for (const v of views()) v.hidden = v.dataset.view !== to;
@@ -52,26 +52,28 @@ let hourList = 0, hour = 0, hourTable = 0;
   });
 
   // ---- the Play button ----
+  const V = (document.querySelector('script[src^="hours/list.js"]') || { src: '' }).src.split('?')[1];      // the same version as the page
   const STEP = 1200, WAIT = 15000, GOOD = /^20\d{6}T\d\dZ$/;                      // milliseconds an hour is shown; how long a file may take
-  let L = [], at = -1, aim = -1, lag = 0, runs = 0, table = null, asked = 0, begun = false;
-  const kept = new Map(), sample = main.querySelector('.sample');
+  let L = [], at = -1, aim = -1, lag = 0, runs = 0, after = 0, asked = 0, begun = false;
+  const kept = new Map(), weeks = new Map(), sample = main.querySelector('.sample');
   function get(file, set) {                                                  // one data file; a late answer goes only to the one who asked for it
     return new Promise((ok, no) => {
       const s = el('script'), t = setTimeout(() => end(no), WAIT), end = f => { clearTimeout(t); s.remove(); f(); };
-      s.onload = () => end(() => set() ? ok() : no()); s.onerror = () => end(no); s.src = 'hours/' + file + '.js'; document.head.append(s);
+      s.onload = () => end(() => set() ? ok() : no()); s.onerror = () => end(no); s.src = 'hours/' + file + '.js' + (V ? '?' + V : ''); document.head.append(s);
     });
   }
-  hourTable = d => { table = d; };
+  hourTable = d => { weeks.set(d.week, d); };
   hour = d => { if (GOOD.test(d.name)) { kept.set(d.name, d); if (kept.size > 100) kept.delete(kept.keys().next().value); } };
   const load = async n => {
     if (!GOOD.test(n)) throw 0;
-    if (!table) await get('table', () => table);
     if (!kept.has(n)) await get(n, () => kept.has(n));
-    if (kept.get(n).mark !== table.mark) throw 'new';                            // two versions of the copy: a new one has just gone up
+    const w = kept.get(n).week; if (!/^20\d{6}$/.test(w)) throw 0;
+    if (!weeks.has(w)) await get('week-' + w, () => weeks.has(w));
+    if (kept.get(n).mark !== weeks.get(w).mark) throw 'new';                            // two versions of the copy: a new one has just gone up
     return kept.get(n);
   };
-  function history(h) {                                                      // finished columns come from the newest table, the rest from the hour itself
-    const R = table.rows.map(r => r.slice(0, h.columns));
+  function history(h, week) {                                                // what the first hour of the week had comes from its table, the rest from the hour itself
+    const R = weeks.get(week).rows.map(r => r.slice(0, h.columns));
     for (const [i, k, c] of h.cells) R[i][k] = c;
     return h.before + '\n' + R.map(r => r.join('\n')).join('\n') + h.after;
   }
@@ -105,7 +107,7 @@ let hourList = 0, hour = 0, hourTable = 0;
     const between = () => { while (bar.nextSibling) bar.nextSibling.remove(); };
 
     async function to(i) {                                                     // true: the hour is shown
-      i = Math.max(0, Math.min(L.length - 1, i)); aim = i; const mine = ++asked, slow = setTimeout(() => { if (mine === asked) more.textContent = 'Loading ' + L[i][3] + ' ...'; }, 400);
+      i = Math.max(0, Math.min(L.length - 1, i)); aim = i; after = 0; const mine = ++asked, slow = setTimeout(() => { if (mine === asked) more.textContent = 'Loading ' + L[i][3] + ' ...'; }, 400);
       let d;
       try { d = await load(L[i][0]); } catch (e) {
         if (mine !== asked) return false;
@@ -126,11 +128,11 @@ let hourList = 0, hour = 0, hourTable = 0;
     }
     async function play() {
       clearTimeout(lag); const mine = playing = ++runs; go.textContent = 'Pause';
-      let i = !begun || at >= L.length - 1 ? 0 : at + 1, miss = 0;
+      let i = after < L.length && after || (!begun || at >= L.length - 1 ? 0 : at + 1), miss = 0; after = 0;
       for (; playing === mine; i++) {
         const r = await to(i); if (!r || playing !== mine) return;
         miss = r === 'skipped' ? miss + 1 : 0;
-        if (miss > 2) { stop(); more.textContent = 'Three hours in a row could not be loaded. Is the connection on? Press Play to go on.'; return; }
+        if (miss > 2) { stop(); after = i + 1; more.textContent = 'Three hours in a row could not be loaded. Is the connection on? Press Play to go on.'; return; }
         if (i >= L.length - 1) break;
         if (miss) continue;
         await new Promise(r => setTimeout(r, STEP));
@@ -139,7 +141,7 @@ let hourList = 0, hour = 0, hourTable = 0;
     }
     function stop() { clearTimeout(lag); playing = 0; go.textContent = begun && at >= L.length - 1 ? 'Play again' : 'Play'; }
     function rest() { I.forEach(b => b.classList.remove('at')); slide.value = 0; slide.removeAttribute('aria-valuetext'); line.textContent = 'Play the busiest moments'; back.disabled = true; next.disabled = false; }
-    function leave() { asked++; frame = null; begun = false; at = -1; side = null; between(); bar.after(...page); home.hidden = true; aim = -1; rest(); more.textContent = 'The page shows its own moment again.'; go.textContent = 'Play'; show(name); go.focus(); }
+    function leave() { after = 0; asked++; frame = null; begun = false; at = -1; side = null; between(); bar.after(...page); home.hidden = true; aim = -1; rest(); more.textContent = 'The page shows its own moment again.'; go.textContent = 'Play'; show(name); go.focus(); }
     document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stop(); });
   }
   hourList = d => { L = d.filter(e => GOOD.test(e[0])); start(); };
